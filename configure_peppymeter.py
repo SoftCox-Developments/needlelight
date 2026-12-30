@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Roon PeppyMeter Frame - set up PeppyMeter's config.txt (run by install.sh)
+# NeedleLight - set up PeppyMeter's config.txt (run by install.sh)
 #
 # Copyright (C) 2026 Andrew Cox (SoftCox Developments)
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -17,8 +17,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rpf_settings
 
-DEFAULT_FOLDER = "1920x1080-balbuze"
-DEFAULT_METER = "blue-circ"
+DEFAULT_FOLDER = "1920x720-Gelo5-BASIC_721"
+DEFAULT_METER = "01G5_McIntosh Hybrid"
 
 
 def skin_names(folder):

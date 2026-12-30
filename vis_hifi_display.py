@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Roon PeppyMeter Frame - VISUALISER EXTENSION - hi-fi displays
+# NeedleLight - hi-fi displays
 #
 # Copyright (C) 2026 Andrew Cox (SoftCox Developments)
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -7,7 +7,7 @@
 # This program is free software: you can redistribute it and/or modify it under the terms of
 # the GNU General Public License as published by the Free Software Foundation, either
 # version 3 of the License, or (at your option) any later version. See LICENSE.
-"""Four displays that are direct pictures of the sound, drawn from the audio itself:
+"""Seven displays drawn from the sound, drawn from the audio itself:
 
   hifi/Oscilloscope   the waveform of the left and right channels, as on a scope
   hifi/Goniometer     the stereo image (vectorscope): mono is a vertical line, wide stereo
@@ -16,9 +16,14 @@
                       the two scope traces and a 24-bar spectrum coloured like a level meter
   hifi/Waterfall      the spectrum scrolling by: time runs right to left, pitch bottom to
                       top, brightness is loudness - notes, tunes and drum hits become shapes
+  hifi/Note wheel     the harmony: the 12 notes round the circle of fifths, the chord and key
+                      named beside it (vis_notewheel.py)
+  hifi/Ridgeline      the last few seconds of the spectrum as a range of hills, coloured like
+                      the GOS spectrum (vis_ridgeline.py)
+  hifi/NRS            Note wheel, Ridgeline and Spectrum together, laid out as GOS
 
 They read the audio hub's raw feed (/tmp/rpf_pcm) and share the now-playing strip and the
-paused screen with the other displays. With 'vis strip off' they fill the whole screen.
+paused screen with the other displays. With 'ndl strip off' they fill the whole screen.
 
 Started by vis_spectrum_display.py when the chosen visualiser is hifi/<name>.
   --snapshot FILE SECONDS   save the screen to FILE after SECONDS and exit (testing)
@@ -37,7 +42,7 @@ import numpy as np
 import pygame
 from pygame.time import Clock
 
-NAMES = ("Oscilloscope", "Goniometer", "GOS", "Waterfall")
+NAMES = ("Oscilloscope", "Goniometer", "GOS", "Waterfall", "Note wheel", "Ridgeline", "NRS")
 OLD_NAMES = {"Goniometer + Oscilloscope": "GOS"}       # what GOS was called while 2.2 was in the making
 V = vis_settings.load()
 FPS = max(5, V.getint("display_fps"))
@@ -47,11 +52,24 @@ GRID = (38, 48, 44)
 LABEL = (120, 135, 128)
 
 
-def font(size):
-    try:
-        return pygame.font.Font(FONT, size)
-    except Exception:
-        return pygame.font.Font(None, size)
+def font(size, bold=False):
+    path = FONT.replace("DejaVuSans.ttf", "DejaVuSans-Bold.ttf") if bold else FONT
+    for p in (path, FONT):
+        try:
+            return pygame.font.Font(p, size)
+        except Exception:
+            pass
+    return pygame.font.Font(None, size)
+
+
+def ridgeline(screen, area):
+    import vis_ridgeline
+    return vis_ridgeline.Ridgeline(screen, area, font)
+
+
+def note_wheel(screen, area):
+    import vis_notewheel
+    return vis_notewheel.NoteWheel(screen, area, font)
 
 
 class Audio:
@@ -330,6 +348,36 @@ class Combined:
         self.gonio.reset()
 
 
+class NRS:
+    """Note wheel, Ridgeline, Spectrum: laid out as GOS is. The note wheel on the left, with the
+    chord over the key in a column at its right (where the phase meter sits in GOS); on the
+    right a smaller ridgeline above the GOS spectrum. The wheel changes slowly, so it is
+    redrawn every other frame (its analysis still runs every frame), which keeps the load
+    near GOS's."""
+
+    COLUMN = 190
+
+    def __init__(self, screen, area):
+        import vis_notewheel
+        import vis_ridgeline
+        left_w = min(area.h + self.COLUMN, area.w // 2)
+        top_h = area.h // 2
+        self.wheel = vis_notewheel.NoteWheel(screen, pygame.Rect(area.x, area.y, left_w, area.h), font,
+                                             column=self.COLUMN)
+        self.ridge = vis_ridgeline.Ridgeline(screen, pygame.Rect(area.x + left_w, area.y, area.w - left_w, top_h),
+                                             font, lines=22, bands=80)
+        self.bars = SpectrumBars(screen, pygame.Rect(area.x + left_w, area.y + top_h, area.w - left_w, area.h - top_h))
+        self.frame = 0
+
+    def draw(self, audio):
+        self.frame += 1
+        return self.wheel.draw(audio, paint=self.frame % 2 == 1) + self.ridge.draw(audio) + self.bars.draw(audio)
+
+    def reset(self):
+        self.wheel.reset()
+        self.ridge.reset()
+
+
 class Waterfall:
     """Scrolling spectrogram: each frame adds a column on the right, one row per pitch."""
 
@@ -407,7 +455,7 @@ def main():
         overlay.capture_background(mode)
     audio = Audio()
     display = {"Oscilloscope": Oscilloscope, "Goniometer": Goniometer, "GOS": Combined,
-               "Waterfall": Waterfall}[name](screen, area)
+               "Waterfall": Waterfall, "Note wheel": note_wheel, "Ridgeline": ridgeline, "NRS": NRS}[name](screen, area)
     print(f"Hi-fi display '{name}': area {tuple(area)}, strip {mode}, {FPS} fps", flush=True)
     pygame.display.update(full)
 

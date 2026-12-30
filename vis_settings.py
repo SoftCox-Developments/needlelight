@@ -1,4 +1,4 @@
-# Roon PeppyMeter Frame - VISUALISER EXTENSION - shared settings and paths
+# NeedleLight - shared settings and paths
 #
 # Copyright (C) 2026 Andrew Cox (SoftCox Developments)
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -17,13 +17,12 @@ import os
 import rpf_settings
 
 BASE_DIR = rpf_settings.BASE_DIR
-SPECTRUM_DIR = os.path.join(BASE_DIR, "PeppySpectrum")   # upstream PeppySpectrum, cloned by vis_install.sh
+SPECTRUM_DIR = os.path.join(BASE_DIR, "PeppySpectrum")   # upstream PeppySpectrum, cloned by install.sh
 SKINS_DIR = os.path.join(BASE_DIR, "vis_skins")           # spectrum skins (made by vis_make_skins.py)
 RUN_DIR = os.path.join(BASE_DIR, "vis_run")               # generated PeppySpectrum config.txt lives here
 CURRENT_FILE = os.path.join(BASE_DIR, "vis_current.txt")  # the chosen visualiser: FOLDER/NAME
-STRIP_FILE = os.path.join(BASE_DIR, "vis_strip.txt")      # per-skin strip mode (vis strip)
-HIDDEN_FILE = os.path.join(BASE_DIR, "vis_hidden.txt")    # hidden skins (vis hide / unhide)
-HYBRID_DIR = os.path.join(BASE_DIR, "vis_hybrid")         # meter + spectrum skin packs (downloaded by vis_install.sh)
+STRIP_FILE = os.path.join(BASE_DIR, "vis_strip.txt")      # per-skin strip mode (ndl strip)
+HYBRID_DIR = os.path.join(BASE_DIR, "vis_hybrid")         # meter + spectrum skin packs (downloaded by install.sh)
 FONT_DIR = os.path.join(BASE_DIR, "vis_fonts")            # the digital-clock font for those skins
 
 # One FIFO per bar count: the display creates /tmp/rpf_spectrum_<bars> and reads it;
@@ -53,6 +52,21 @@ DEFAULTS = {
     "scope_ms": "20",            # oscilloscope: milliseconds of sound across the screen
     "gonio_decay": "0.86",       # goniometer: how much of the glow survives each frame (0.3 - 0.98)
     "waterfall_seconds": "12",   # waterfall: seconds of sound across the screen
+    "ridge_lines": "32",         # ridgeline: how many spectra stand in the range
+    "ridge_seconds": "3.2",      # ridgeline: seconds of sound from the front line to the back
+    "ridge_colours": "height",   # ridgeline: height = colours spread over the hills; meter = the GOS dB scale
+    "wheel_trail_seconds": "10",  # note wheel: seconds of harmony the trail inside the wheel shows
+    "wheel_key_seconds": "4",    # note wheel: seconds of music the key is judged over
+    "wheel_rings": "yes",        # note wheel: yes = each note in rings by register (bass inside, treble outside); no = one block
+    "wheel_note_floor": "0.3",   # note wheel: notes weaker than this share of the strongest stay dark (0 - 0.8)
+    "wheel_smoothing": "0.35",   # note wheel: seconds the lit notes take to follow the music
+    "wheel_chord_smoothing": "0.5",  # note wheel: seconds of music each chord is judged on
+    "wheel_chord_hold": "0.13",  # note wheel: seconds a new chord must hold before it is named
+    "wheel_chords": "full",      # note wheel: full = 18 chord types (sus, 6, 9, dim, aug ...); basic = the first five
+    "wheel_other_notes": "0.5",  # note wheel: brightness of notes outside the named chord (1 = same as chord notes)
+    "wheel_glow": "0.36",         # note wheel: the even glow of every sounding note (0 = none)
+    "wheel_chord_match": "0.8",  # note wheel: how closely the notes must fit a chord to name it (0.5 - 0.95)
+    "wheel_log": "no",           # note wheel: yes = write each chord and key change to the journal
 }
 
 
